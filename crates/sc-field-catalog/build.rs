@@ -10,7 +10,6 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
-
 const PROTO_FILES: [&str; 2] = [
     "sc/game/telemetry/v1/api.proto",
     "sc/game/telemetry/v1/types.proto",
@@ -442,7 +441,7 @@ fn resolve(schema: &Schema, id: &str, path: &str) -> Result<ResolvedPath, String
         if field.repeated {
             return Err(format!(
                 "field `{id}`: path `{path}` addresses repeated field `{current}.{segment}`; \
-                 repeated fields need a named `extract` (design §4.3)"
+                 repeated fields need a named `extract`"
             ));
         }
 
@@ -595,13 +594,13 @@ fn generate(catalog: &Catalog, schema: &Schema) -> Result<String, String> {
             }
             (Some(_), Some(_)) => {
                 return Err(format!(
-                    "field `{}` has both `path` and `extract`; exactly one is required (§4.3)",
+                    "field `{}` has both `path` and `extract`; exactly one is required",
                     field.id
                 ))
             }
             (None, None) => {
                 return Err(format!(
-                    "field `{}` has neither `path` nor `extract`; exactly one is required (§4.3)",
+                    "field `{}` has neither `path` nor `extract`; exactly one is required",
                     field.id
                 ))
             }

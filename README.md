@@ -23,7 +23,7 @@ Each SDK release matches one game version. See
    [Turn on the telemetry service](docs/telemetry-service.md#turn-on-the-telemetry-service).
 2. Start the game and load into the universe.
 3. In the game, copy the telemetry passphrase: click **Game Telemetry
-   Passphrase** in **Options > Comms, FOIP, VR & Headtracking**.
+   Passphrase** in **Options > Comms, FOIP, VR & Head Tracking**.
 4. Run the Telemetry Viewer. Download it from
    [Releases](https://github.com/cig-oss/starcitizen-sdk/releases): the
    release ZIP has it at `bin/telemetry-viewer.exe`. To build it

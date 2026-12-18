@@ -218,7 +218,8 @@ pub const AUTH_RETRY_GAP: std::time::Duration = std::time::Duration::from_secs(1
 pub struct Dial {
     /// The game's address: `host:port` or a full URI. The game listens on `127.0.0.1:2942` by default.
     pub addr: String,
-    /// The passphrase from Options > Comms in the game, or `None` to send no `authorization` header.
+    /// The passphrase from Options > Comms, FOIP, VR & Head Tracking in the game, or `None` to send
+    /// no `authorization` header.
     pub passphrase: Option<Passphrase>,
     /// If `true`, the task waits [`AUTH_RETRY_GAP`] before its first call. Set it when the game
     /// rejected the previous passphrase.

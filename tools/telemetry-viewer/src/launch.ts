@@ -52,7 +52,7 @@ export function initLaunchScreen(onConnected: () => void, onDisconnected: () => 
 
   const hint = document.createElement("div");
   hint.className = "launch-hint";
-  hint.textContent = "Passphrase: in the game, Options > Comms";
+  hint.textContent = "Passphrase: in the game, Options > Comms, FOIP, VR & Head Tracking";
 
   const btn = document.createElement("button");
   btn.className = "launch-btn";

@@ -5,7 +5,8 @@
 //! The smallest complete client: connect to the game, then print three field values once a second
 //! for ten seconds.
 //!
-//! Against the game. Copy the passphrase from Options > Comms in the game:
+//! Against the game. Copy the passphrase from Options > Comms, FOIP, VR & Head Tracking
+//! in the game:
 //!     cargo run -p sc-telemetry-client --example quickstart -- <passphrase>
 //!
 //! Against the mock server, with no game running:

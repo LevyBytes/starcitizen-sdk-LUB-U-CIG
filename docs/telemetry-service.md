@@ -6,31 +6,59 @@ and receives a stream of telemetry frames from the game.
 
 ## Turn on the telemetry service
 
-The telemetry service is off by default. To turn it on in the game:
+The telemetry service is off by default. You can turn it on in two ways:
 
-1. Open **Options > Comms, FOIP, VR & Headtracking**, and scroll to the
+- In the game, from the options menu.
+- With console variables, in the `user.cfg` file or in the game console.
+
+Both ways set the same console variables, so you can use either one.
+
+### Turn on the service from the options menu
+
+1. Open **Options > Comms, FOIP, VR & Head Tracking**, and scroll to the
    end of the list.
-2. Set a passphrase. If **Game Telemetry Passphrase** is empty, click
-   **Regenerate** next to **New Game Telemetry Passphrase**. Without a
-   passphrase, the service refuses every call.
-3. Set **Game Telemetry** to **Yes**.
-4. Optional: to let clients trigger game actions, set **Game Telemetry
+2. Set **Game Telemetry** to **Yes**.
+3. Optional: to let clients trigger game actions, set **Game Telemetry
    Actions** to **Yes**. To add performance and connection statistics to
    each frame, set **Game Telemetry Debug Info** to **Yes**.
-5. To copy the passphrase, click the **Game Telemetry Passphrase**
+4. To copy the passphrase, click the **Game Telemetry Passphrase**
    button. Paste it into your client.
 
-Each option sets a console variable. You can also set the variables in
-the `user.cfg` file in your game installation folder, for example
-`server.game.telemetry.enabled = 1`.
+If **Game Telemetry Passphrase** is empty when you turn on **Game
+Telemetry**, the game makes a passphrase and saves it in your profile. To
+replace the passphrase, click **Regenerate** next to **New Game Telemetry
+Passphrase**. Clients that use the old passphrase must then use the new
+one.
+
+![The telemetry options at the end of the Comms, FOIP, VR & Head Tracking tab](images/telemetry-options.png)
+
+### Turn on the service with console variables
+
+Add the variables to the `user.cfg` file in your game installation
+folder, for example:
+
+```
+server.game.telemetry.enabled = 1
+server.game.telemetry.passphrase = MySecret123
+server.game.telemetry.stream.interval.ms = 50
+server.game.telemetry.debug.displayinfo = 1
+server.game.telemetry.trigger.actions.enabled = 1
+```
+
+You can also type the same lines in the game console, without the `=`,
+for example `server.game.telemetry.enabled 1`.
+
+### Options and console variables
 
 | Option | Console variable | Default | Description |
 |---|---|---|---|
-| **Game Telemetry** | `server.game.telemetry.enabled` | `0` (No) | Starts the telemetry service. |
+| **Game Telemetry** | `server.game.telemetry.enabled` | `0` (No) | Starts the telemetry service. If the service started the local services server, `0` stops that server. |
+| **Game Telemetry Passphrase** | `server.game.telemetry.passphrase` | Empty | The passphrase that clients send. Up to 128 printable ASCII characters, with no space at either end. If it is empty when telemetry turns on, the game makes one and saves it in your profile. |
 | **Game Telemetry Actions** | `server.game.telemetry.trigger.actions.enabled` | `0` (No) | Lets clients trigger game actions with `TriggerGameAction`. |
-| **Game Telemetry Debug Info** | `server.game.telemetry.debug.displayinfo` | `0` (No) | Adds performance and connection statistics to each frame (`GameFrame.debug`). |
+| **Game Telemetry Debug Info** | `server.game.telemetry.debug.displayinfo` | `0` (No) | Adds performance and connection statistics to each frame (`GameFrame.debug`), refreshed once a second. |
 | **Local Services Access** | `grpc.client.server.external` | `0` (Local Only) | **Local Only**: accept connections from this computer only (`127.0.0.1`). **External**: accept connections from all network interfaces (`0.0.0.0`). |
-| None | `grpc.client.server.port` | `2942` | TCP port of the service. Accepted range: 1024 to 65535. Set it in `user.cfg`. |
+| None | `server.game.telemetry.stream.interval.ms` | `50` | Time between two frames to each client, in milliseconds. `50` is about 20 frames a second. |
+| None | `grpc.client.server.port` | `2942` | TCP port of the service. Accepted range: 1024 to 65535. |
 
 > **Warning:** The service requires a passphrase, but it doesn't encrypt
 > the connection. If you set **Local Services Access** to **External**, a
@@ -65,7 +93,7 @@ authorization: Bearer <passphrase>
 
 `Bearer ` is case-sensitive. To get the passphrase, click **Game
 Telemetry Passphrase** in the game, under **Options > Comms, FOIP, VR &
-Headtracking**.
+Head Tracking**.
 
 | Status code | Cause |
 |---|---|

@@ -60,7 +60,7 @@ mod tests {
     }
 
     #[test]
-    fn connect_timeout_is_the_five_seconds_the_design_specifies() {
+    fn connect_timeout_is_five_seconds() {
         assert_eq!(CONNECT_TIMEOUT, Duration::from_secs(5));
     }
 }

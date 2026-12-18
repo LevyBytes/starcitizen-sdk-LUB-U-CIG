@@ -108,7 +108,7 @@ The mock sends only the heart rate, so the other fields show `—`.
 To run it against the game, turn on the telemetry service (see
 [Telemetry service](telemetry-service.md#turn-on-the-telemetry-service)),
 load into the universe, and give the passphrase from **Options > Comms,
-FOIP, VR & Headtracking**:
+FOIP, VR & Head Tracking**:
 
 ```
 cargo run -p sc-telemetry-client --example quickstart -- <passphrase>
@@ -129,7 +129,7 @@ The sections below explain how the parts work together.
 ### Passphrase
 
 The game rejects every call that doesn't send the passphrase. The player
-copies the passphrase from **Options > Comms, FOIP, VR & Headtracking**
+copies the passphrase from **Options > Comms, FOIP, VR & Head Tracking**
 in the game. See
 [Passphrase](telemetry-service.md#passphrase).
 

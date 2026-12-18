@@ -56,6 +56,8 @@ pub enum ListActions {
         /// The status message of the later calls.
         message: String,
     },
+    /// Never answers.
+    Hang,
 }
 
 /// How the server answers `TriggerGameAction`.
@@ -172,7 +174,8 @@ impl MockState {
         self.behaviour.lock().corrupt_frames.clone()
     }
 
-    pub(crate) fn on_list_actions(&self) -> Result<Vec<TriggerableAction>, (Code, String)> {
+    /// `Ok(None)` means never answer.
+    pub(crate) fn on_list_actions(&self) -> Result<Option<Vec<TriggerableAction>>, (Code, String)> {
         let call_index = {
             let mut counters = self.counters.lock();
             counters.list_actions_calls.push(Instant::now());
@@ -180,8 +183,9 @@ impl MockState {
         };
 
         match self.behaviour.lock().list_actions.clone() {
-            ListActions::Ok(actions) => Ok(actions),
+            ListActions::Ok(actions) => Ok(Some(actions)),
             ListActions::Fail { code, message } => Err((code, message)),
+            ListActions::Hang => Ok(None),
             ListActions::OkThenFail {
                 calls_ok,
                 actions,
@@ -189,7 +193,7 @@ impl MockState {
                 message,
             } => {
                 if call_index < calls_ok {
-                    Ok(actions)
+                    Ok(Some(actions))
                 } else {
                     Err((code, message))
                 }

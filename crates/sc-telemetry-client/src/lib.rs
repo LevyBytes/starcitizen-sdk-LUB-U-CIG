@@ -5,7 +5,8 @@
 //! A client for the Star Citizen telemetry service.
 //!
 //! The game hosts `GameTelemetryService` on the player's computer, by default at `127.0.0.1:2942`.
-//! Every call must send the passphrase that the player copies from Options > Comms in the game.
+//! Every call must send the passphrase that the player copies from
+//! Options > Comms, FOIP, VR & Head Tracking in the game.
 //!
 //! - [`Passphrase::parse`] checks the text that the player pastes.
 //! - [`stream::spawn`] starts a task that connects, streams frames and reconnects after a failure.
@@ -21,7 +22,7 @@
 //! let task = stream::spawn(
 //!     stream::Dial {
 //!         addr: "127.0.0.1:2942".to_owned(),
-//!         passphrase: Passphrase::parse("<passphrase from Options > Comms>")?,
+//!         passphrase: Passphrase::parse("<passphrase>")?,
 //!         after_rejection: false,
 //!         fast_until: None,
 //!     },

@@ -118,6 +118,15 @@ impl MockServer {
         .list_actions_calls
     }
 
+    /// Waits for `count` `TriggerGameAction` calls; returns their action names, panics on timeout.
+    pub async fn wait_for_trigger_calls(&self, count: usize, timeout: Duration) -> Vec<String> {
+        self.wait_for(timeout, &format!("{count} TriggerGameAction calls"), |c| {
+            c.trigger_calls.len() >= count
+        })
+        .await
+        .trigger_calls
+    }
+
     /// Waits until at least `count` `TelemetryStream` calls have arrived; returns the counters,
     /// panics on timeout.
     pub async fn wait_for_stream_opens(&self, count: usize, timeout: Duration) -> Counters {
@@ -448,10 +457,13 @@ impl GameTelemetryService for MockTelemetryService {
         if !self.state.admits(authorization(&request).as_deref()) {
             return Err(unauthenticated());
         }
-        let actions = self
+        let Some(actions) = self
             .state
             .on_list_actions()
-            .map_err(|(code, message)| Status::new(code, message))?;
+            .map_err(|(code, message)| Status::new(code, message))?
+        else {
+            return std::future::pending().await;
+        };
         Ok(Response::new(ListTriggerableActionsResponse { actions }))
     }
 }
@@ -557,7 +569,7 @@ mod tests {
         for frame in &frames {
             assert!(
                 !prost::Message::encode_to_vec(frame).is_empty(),
-                "an empty payload cannot be corrupted, which breaks the §10.2 test"
+                "an empty payload cannot be corrupted, which breaks the corrupt-frame test"
             );
         }
     }

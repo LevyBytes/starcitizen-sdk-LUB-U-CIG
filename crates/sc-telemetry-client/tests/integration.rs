@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use sc_telemetry_client::{
     connect, list_triggerable_actions,
     stream::{self, ChannelReceiver, ConnectionStatus, GameTask},
-    trigger_game_action, ClientError, Passphrase, CONNECT_TIMEOUT,
+    trigger_game_action, ClientError, Passphrase, CONNECT_TIMEOUT, RPC_TIMEOUT,
 };
 use sc_telemetry_mock::{
     sample_frame_heart_rate, sample_frames, AfterFrames, ListActions, MockServer,
@@ -246,6 +246,20 @@ async fn every_trigger_status_maps_back_to_its_variant() {
 }
 
 #[tokio::test]
+async fn wait_for_trigger_calls_returns_once_the_press_arrives() {
+    let mock = MockServer::builder().start().await;
+    let channel = connect(&mock.addr().to_string(), None)
+        .await
+        .expect("connect to mock");
+
+    let press = tokio::spawn(async move { trigger_game_action(&channel, "v_lights", None).await });
+
+    let calls = mock.wait_for_trigger_calls(1, Duration::from_secs(5)).await;
+    assert_eq!(calls, vec!["v_lights".to_owned()]);
+    press.await.expect("press task").expect("trigger succeeds");
+}
+
+#[tokio::test]
 async fn a_failing_trigger_rpc_surfaces_as_an_error() {
     let mock = MockServer::builder()
         .fail_trigger(tonic::Code::PermissionDenied, "trigger_actions_enabled=0")
@@ -312,6 +326,22 @@ async fn connected_is_withheld_until_list_triggerable_actions_succeeds() {
     )
     .await;
     mock.wait_for_stream_opens(1, Duration::from_secs(5)).await;
+}
+
+#[tokio::test]
+async fn a_listener_that_never_answers_the_probe_is_abandoned_and_retried() {
+    let mock = MockServer::builder()
+        .frames(sample_frames(3))
+        .list_actions(ListActions::Hang)
+        .start()
+        .await;
+
+    let (_frame_rx, status_rx, _channel_rx, _task) = spawn_against(&mock);
+
+    mock.wait_for_list_actions_calls(2, RPC_TIMEOUT + Duration::from_secs(5))
+        .await;
+    assert_ne!(*status_rx.borrow(), ConnectionStatus::Connected);
+    assert_eq!(mock.counters().stream_opens, 0);
 }
 
 #[tokio::test]
@@ -462,7 +492,7 @@ async fn a_dropped_stream_reconnects() {
     let counters = mock.counters();
     assert!(
         counters.list_actions_calls.len() >= 3,
-        "every reconnect must re-prove the listener (§9.3): {counters:?}"
+        "every reconnect must re-prove the listener: {counters:?}"
     );
     wait_for_status(
         &mut status_rx,
@@ -566,7 +596,7 @@ async fn a_malformed_frame_ends_the_session_instead_of_publishing_garbage() {
     );
     assert!(
         counters.list_actions_calls.len() >= 2,
-        "each reconnect re-proves the service (§9.3): {counters:?}"
+        "each reconnect re-proves the service: {counters:?}"
     );
 
     let mut published = Vec::new();

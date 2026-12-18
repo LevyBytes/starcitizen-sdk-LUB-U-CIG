@@ -24,7 +24,7 @@ fn telemetry_client(link: &Link) -> TelemetryClient {
 fn parse_passphrase(pasted: &str) -> Result<Passphrase, String> {
     match Passphrase::parse(pasted) {
         Ok(Some(passphrase)) => Ok(passphrase),
-        Ok(None) => Err("Enter the passphrase. Copy it from Options > Comms in the game.".to_string()),
+        Ok(None) => Err("Enter the passphrase. Copy it from Options > Comms, FOIP, VR & Head Tracking in the game.".to_string()),
         Err(e) => Err(format!("Check the passphrase: {e}.")),
     }
 }

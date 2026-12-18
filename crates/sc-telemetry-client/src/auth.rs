@@ -18,7 +18,7 @@ pub const PASSPHRASE_MAX: usize = 128;
 
 /// What the player sees when the game rejects the passphrase.
 pub const PASSPHRASE_HINT: &str =
-    "Wrong or missing passphrase. Copy it from Options > Comms in the game.";
+    "Wrong or missing passphrase. Copy it from Options > Comms, FOIP, VR & Head Tracking in the game.";
 
 /// A channel whose every call carries the passphrase, if there is one.
 pub type Link = InterceptedService<Channel, Bearer>;

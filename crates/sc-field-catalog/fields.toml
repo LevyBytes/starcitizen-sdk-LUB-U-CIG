@@ -1,38 +1,38 @@
-# fields.toml — the sole field registry for StarDeck, the Star Citizen Stream Deck plugin (D14).
+# fields.toml — the sole field registry for StarDeck, the Star Citizen Stream Deck plugin.
 #
 # Every value the plugin can display or mirror is one `[[field]]` entry here. `build.rs` in
 # `crates/sc-field-catalog` codegens this into a `&'static [FieldDef]`. Nothing else in the
 # repository may declare a telemetry field, a display rule, or a field->action binding.
 #
-# Rules this file obeys — see design §4.2, §4.3 and §6.2:
+# Rules this file obeys:
 #
-#   * `id` is REQUIRED and stable. It is never derived from `path`. §6.2 bindings cite the id,
+#   * `id` is REQUIRED and stable. It is never derived from `path`. Toggle bindings cite the id,
 #     never a proto path, so renaming a path is a one-place edit.
 #   * EXACTLY ONE of `path` or `extract` per entry. `path` is a plain `a.b.c` accessor rooted at
 #     `TelemetryStreamResponse`; `extract` names a hand-written extractor for anything a plain
 #     accessor cannot reach (repeated fields, aggregates, context resolution). There is no path
 #     DSL and there will not be one.
-#   * `access` is governed by design §6.2 — NOT by guesswork and not by whether an action merely
-#     exists. Anything absent from §6.2's table is `ReadOnly`, which is a first-class state:
+#   * `access` is `Toggle` only for a field that a game action mirrors — not merely because an
+#     action exists. Every other field is `ReadOnly`, which is a first-class state:
 #     ReadOnly fields are available to gauge and annunciator keys and are filtered out of the
 #     state-toggle picker by the Property Inspector.
 #   * `label` must fit a 72 px key: 8 characters maximum. `long_label` carries the full name.
 #   * Formatting rules are transcribed from TelemetryViewer, which is their origin. Each is cited
-#     to its source line. Do not "improve" one without changing the viewer too (§4.6).
+#     to its source line. Do not "improve" one without changing the viewer too.
 #
-# Formatter evaluation order (§4.2, implemented in Task 24):
+# Formatter evaluation order:
 #   sentinel -> transform -> deadband -> summarize -> precision -> unit
 #
-# `kind` is the closed set from §4.2: Scalar | Ratio01 | Gauge | Enum | Bool | Count.
+# `kind` is a closed set: Scalar | Ratio01 | Gauge | Enum | Bool | Count.
 # Three value shapes share `kind = "Enum"` because the set admits no narrower member; codegen
 # recovers the real shape from the resolved path type:
 #   - proto enums (gear, crew_role, annunciators, ...)
 #   - proto strings (veh_name, veh_class, ...) — symbolic text, no precision
-#   - `Availability { enabled, active }` tri-states (the 12 IFCS settings) — §6.2 renders these as
+#   - `Availability { enabled, active }` tri-states (the 12 IFCS settings) — these render as
 #     three states: enabled=false is "not installed" and swallows presses, else off/on.
-# Unknown enum ordinals render as the unknown state, NEVER as the zero member's meaning (§6.2).
+# Unknown enum ordinals render as the unknown state, NEVER as the zero member's meaning.
 #
-# `zero_sentinel` exists because proto3 cannot distinguish "absent" from "zero" (§4.1). It is set
+# `zero_sentinel` exists because proto3 cannot distinguish "absent" from "zero". It is set
 # on every field where a zero/empty value means "we do not know", not "the value is zero".
 #
 # `summarize` takes either a table `{ threshold, divisor, suffix, precision }` (at or above the
@@ -56,8 +56,8 @@
 # A key's own thresholds replace them.
 #
 # Deliberately NOT in this catalog:
-#   - `EventsFrame` — consumed only by the profile supervisor (§8.2); no key type renders it.
-#   - `WeaponsFrame.preset_index` and `.settings.fallback_convergence_distance` — out of scope for v1 per §4.3.
+#   - `EventsFrame` — consumed only by StarDeck's profile switching; no key type renders it.
+#   - `WeaponsFrame.preset_index` and `.settings.fallback_convergence_distance` — out of scope for v1.
 
 # =============================================================================
 # vehicle.state.flight.instruments — flight instruments
@@ -239,7 +239,7 @@ precision  = 1
 
 # =============================================================================
 # vehicle.state.flight.state — mechanical flight state
-# Deployment enums have FIVE states including UNSPECIFIED (§6.2). UNSPECIFIED renders as
+# Deployment enums have FIVE states including UNSPECIFIED. UNSPECIFIED renders as
 # "unknown" (same art as "not installed") and swallows presses — never as RETRACTED.
 # =============================================================================
 
@@ -283,7 +283,7 @@ access     = { Cycle = { forward = "v_transform_deploy", back = "v_transform_ret
 # =============================================================================
 
 # INVERTED: the action toggles vector DEcoupling, so firing it makes ifcs_coupled inactive.
-# `invert` is an explicit flag, never implied by the name (§6.2).
+# `invert` is an explicit flag, never implied by the name.
 [[field]]
 id         = "ifcs_coupled"
 path       = "vehicle.state.flight.settings.ifcs_coupled"
@@ -382,9 +382,9 @@ access     = { Toggle = "v_ifcs_command_toggle" }
 
 # =============================================================================
 # vehicle.state.flight.settings — 7 plain bools
-# All ReadOnly. Accounting per §6.2: four are ReadOnly outright; advanced_hud_enabled_scm/_nav
+# All ReadOnly: four have no action; advanced_hud_enabled_scm/_nav
 # are ReadOnly gauges because `v_flight_advanced_hud_toggle` is deliberately unmirrored (one
-# action, two fields, master mode not exposed — §7.3.1); flight_light_amplification is ReadOnly
+# action, two fields, master mode not exposed); flight_light_amplification is ReadOnly
 # here because its action is served by the derived `light_amp` entry below.
 # =============================================================================
 
@@ -613,7 +613,7 @@ summarize  = "distance"
 
 # =============================================================================
 # vehicle.state.power — 9 system-group bools
-# Only shields, engines and weapons have actions (§6.2). The other six are ReadOnly.
+# Only shields, engines and weapons have actions. The other six are ReadOnly.
 # =============================================================================
 
 [[field]]
@@ -624,7 +624,7 @@ long_label = "Powerplants"
 kind       = "Bool"
 access     = "ReadOnly"
 
-# NAME MISMATCH IS INTENTIONAL: the action says "thrusters", the proto field says "engines" (§6.2).
+# NAME MISMATCH IS INTENTIONAL: the action says "thrusters", the proto field says "engines".
 [[field]]
 id         = "pwr_engines"
 path       = "vehicle.state.power.engines"
@@ -674,7 +674,7 @@ kind       = "Bool"
 access     = "ReadOnly"
 
 # `shield_generators` is authoritative for shield power display; `shield_emitters` is a separate
-# field with no action of its own (§6.2).
+# field with no action of its own.
 [[field]]
 id         = "pwr_shields"
 path       = "vehicle.state.power.shield_generators"
@@ -739,7 +739,7 @@ long_label = "Exterior Lights"
 kind       = "Bool"
 access     = { Toggle = "v_lights" }
 
-# Three states: DOOR_OPEN_STATE_UNSPECIFIED is the third (§6.2).
+# Three states: DOOR_OPEN_STATE_UNSPECIFIED is the third.
 [[field]]
 id         = "doors_open"
 path       = "vehicle.state.doors.open_state"
@@ -748,7 +748,7 @@ long_label = "Doors"
 kind       = "Enum"
 access     = { Toggle = "v_toggle_all_doors" }
 
-# Three states: DOOR_LOCK_STATE_UNSPECIFIED is the third (§6.2).
+# Three states: DOOR_LOCK_STATE_UNSPECIFIED is the third.
 [[field]]
 id         = "doors_lock"
 path       = "vehicle.state.doors.lock_state"
@@ -758,12 +758,12 @@ kind       = "Enum"
 access     = { Toggle = "v_toggle_all_doorlocks" }
 
 # =============================================================================
-# vehicle.state.annunciators — the ten warning-panel systems (§6.4)
+# vehicle.state.annunciators — the ten warning-panel systems
 # Six states each. State mapping mirrors widgets/annunciator.ts:22-40:
 #   nominal -> nominal, minor_on -> caution, minor_flashing -> flash-minor,
 #   major_on -> warning, major_flashing -> flash-major, off/unspecified -> off.
 # Flashing phase is generated locally on the shared 75 ms tick; the stream carries state
-# only (§4.5). All ReadOnly — an annunciator is a readout, never a control.
+# only. All ReadOnly — an annunciator is a readout, never a control.
 # =============================================================================
 
 [[field]]
@@ -1174,7 +1174,7 @@ kind       = "Bool"
 access     = { Toggle = "v_weapon_ui_scale_toggle" }
 
 # =============================================================================
-# weapons — derived entries (§4.3)
+# weapons — derived entries
 # `WeaponsFrame.weapons[]` and `.countermeasures[]` are repeated fields, which an `a.b.c`
 # accessor cannot address. Rather than invent an indexing/aggregation DSL for a handful of cases,
 # each of these names a hand-written extractor in the catalog crate.
@@ -1227,14 +1227,13 @@ access        = "ReadOnly"
 zero_sentinel = "---"
 
 # =============================================================================
-# Cross-frame derived entries (§4.3, second table)
-# Both exist because the proto has no aggregate or context-resolved field where the design
+# Cross-frame derived entries
+# Both exist because the proto has no aggregate or context-resolved field where a key
 # needs one.
 # =============================================================================
 
 # `v_power_toggle` is a real action but VehiclePowerState has no aggregate field. Without a
-# display field a state-toggle on it would be an inert key, which D10 exists to prevent.
-# Non-ReadOnly per §7.2, though §6.2's table omits it.
+# display field a state-toggle on it would be an inert key.
 [[field]]
 id         = "pwr_all"
 extract    = "AllPowerOn"
@@ -1245,7 +1244,7 @@ access     = { Toggle = "v_power_toggle" }
 
 # One action (`seat_general`, applies to the occupied seat) but two frames expose the state
 # depending on which seat that is — so this resolves the first present candidate rather than
-# naming a single path (§6.2).
+# naming a single path.
 [[field]]
 id         = "light_amp"
 extract    = "FirstPresent(turret.light_amplification, vehicle.state.flight.settings.flight_light_amplification)"
@@ -1255,12 +1254,12 @@ kind       = "Bool"
 access     = { Toggle = "v_light_amplification_toggle" }
 
 # =============================================================================
-# force_feedback — 14 scalars (§4.3)
+# force_feedback — 14 scalars
 # ForceFeedbackFrame nests FeedbackAxes -> AxisFeedback, so this is fourteen floats, not two.
 # Each axis component gets its own id; there is no aggregate "angular" or "linear" field.
 # Axis meanings from the proto: angular x=pitch, y=roll, z=yaw; linear x=lateral,
 # y=longitudinal, z=vertical. Formatting: modules/force-feedback.ts:149 — toFixed(2).
-# All ReadOnly (§6.2).
+# All ReadOnly.
 # =============================================================================
 
 [[field]]
@@ -1390,10 +1389,10 @@ access     = "ReadOnly"
 precision  = 2
 
 # =============================================================================
-# turret (§4.3)
+# turret
 # The whole of TurretFrame is a single bool. It is the first candidate of the derived `light_amp`
-# entry above; this entry is the raw turret-only readout and is ReadOnly — it is not a row of §6.2's
-# table.
+# entry above; this entry is the raw turret-only readout and is ReadOnly because
+# `light_amp` carries the action.
 # =============================================================================
 
 [[field]]

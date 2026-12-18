@@ -12,7 +12,7 @@ read the telemetry stream and how to trigger game actions.
 1. Turn on the telemetry service in the game. See
    [Turn on the telemetry service](telemetry-service.md#turn-on-the-telemetry-service).
 2. In the game, copy the telemetry passphrase: click **Game Telemetry
-   Passphrase** in **Options > Comms, FOIP, VR & Headtracking**.
+   Passphrase** in **Options > Comms, FOIP, VR & Head Tracking**.
 3. Run `telemetry-viewer.exe`. Download it from
    [Releases](https://github.com/cig-oss/starcitizen-sdk/releases), or
    build it. See [Build the viewer](#build-the-viewer).

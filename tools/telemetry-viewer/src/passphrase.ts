@@ -11,7 +11,7 @@ import { LS_PASSPHRASE_KEY, MAX_PASSPHRASE_LENGTH } from "./constants";
  */
 
 /** Shown when the game rejects the passphrase. */
-export const AUTH_ERROR_MESSAGE = "Wrong or missing passphrase. Copy it from Options > Comms in the game.";
+export const AUTH_ERROR_MESSAGE = "Wrong or missing passphrase. Copy it from Options > Comms, FOIP, VR & Head Tracking in the game.";
 
 export type PassphraseCheck = { ok: true; value: string } | { ok: false; error: string };
 
@@ -19,7 +19,7 @@ export type PassphraseCheck = { ok: true; value: string } | { ok: false; error: 
 export function checkPassphrase(raw: string): PassphraseCheck {
   const value = raw.trim();
   if (!value) {
-    return { ok: false, error: "Enter the passphrase. Copy it from Options > Comms in the game." };
+    return { ok: false, error: "Enter the passphrase. Copy it from Options > Comms, FOIP, VR & Head Tracking in the game." };
   }
   // gRPC metadata carries only printable ASCII.
   if (!/^[\x20-\x7e]+$/.test(value)) {
