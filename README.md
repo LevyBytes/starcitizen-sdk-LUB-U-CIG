@@ -1,3 +1,4 @@
+unofficial and independent fork, sorry no spoons or sporks.
 # Star Citizen SDK
 
 The Star Citizen SDK contains tools and schemas to build applications
