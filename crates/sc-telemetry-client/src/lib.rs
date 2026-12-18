@@ -60,7 +60,10 @@ pub use backoff::{
 pub use conn::{connect, CONNECT_TIMEOUT};
 pub use contract::{ContractLatch, TrackedContract};
 pub use error::ClientError;
-pub use rpc::{list_triggerable_actions, trigger_game_action};
+pub use rpc::{
+    list_triggerable_actions, service_client, trigger_game_action, with_rpc_timeout,
+    MAX_MESSAGE_BYTES, RPC_TIMEOUT,
+};
 pub use stream::{
     channels, ActionsReceiver, ActionsSender, ChannelReceiver, ChannelSender, ConnectionStatus,
     ContractReceiver, ContractSender, Dial, FrameReceiver, FrameSender, GameTask, LifeEvent,

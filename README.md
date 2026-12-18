@@ -23,8 +23,10 @@ Each SDK release matches one game version. See
    [Turn on the telemetry service](docs/telemetry-service.md#turn-on-the-telemetry-service).
 2. Start the game and load into the universe.
 3. In the game, copy the telemetry passphrase from **Options > Comms**.
-4. Build and run the Telemetry Viewer. See
-   [Build the viewer](docs/telemetry-viewer.md#build-the-viewer).
+4. Run the Telemetry Viewer. Download it from
+   [Releases](https://github.com/cig-oss/starcitizen-sdk/releases): the
+   release ZIP has it at `bin/telemetry-viewer.exe`. To build it
+   yourself, see [Build the viewer](docs/telemetry-viewer.md#build-the-viewer).
 5. Paste the passphrase and connect to the default address,
    `127.0.0.1:2942`.
 

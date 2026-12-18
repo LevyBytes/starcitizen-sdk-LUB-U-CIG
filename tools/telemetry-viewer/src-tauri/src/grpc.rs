@@ -18,7 +18,7 @@ use crate::types::{JsRpcError, JsTelemetryFrame, JsTriggerResult, JsTriggerableA
 type TelemetryClient = GameTelemetryServiceClient<Link>;
 
 fn telemetry_client(link: &Link) -> TelemetryClient {
-    GameTelemetryServiceClient::new(link.clone())
+    sc_telemetry_client::service_client(link)
 }
 
 fn parse_passphrase(pasted: &str) -> Result<Passphrase, String> {
@@ -209,8 +209,9 @@ pub async fn trigger_game_action(
     const RPC: &str = "TriggerGameAction";
     let link = active_link(client, RPC).await.inspect_err(log_rpc_error)?;
     // Not sc_telemetry_client::trigger_game_action: the viewer also shows the game's message.
-    let response = telemetry_client(&link)
-        .trigger_game_action(TriggerGameActionRequest { action_name, hold_ms: None })
+    let mut grpc_client = telemetry_client(&link);
+    let call = grpc_client.trigger_game_action(TriggerGameActionRequest { action_name, hold_ms: None });
+    let response = sc_telemetry_client::with_rpc_timeout(call)
         .await
         .map_err(|e| JsRpcError::from_status(RPC, &e))
         .inspect_err(log_rpc_error)?;

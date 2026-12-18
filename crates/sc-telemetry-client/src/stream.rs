@@ -7,8 +7,7 @@
 use std::{sync::Arc, time::Instant};
 
 use sc_telemetry_proto::v1::{
-    game_event::GameEventType, game_telemetry_service_client::GameTelemetryServiceClient,
-    TelemetryStreamRequest, TelemetryStreamResponse, TriggerableAction,
+    game_event::GameEventType, TelemetryStreamRequest, TelemetryStreamResponse, TriggerableAction,
 };
 use tokio::{
     sync::{watch, Notify},
@@ -347,7 +346,7 @@ async fn session(
 }
 
 async fn pump_frames(channel: Link, senders: &Senders) -> Result<(), ClientError> {
-    let mut client = GameTelemetryServiceClient::new(channel);
+    let mut client = crate::service_client(&channel);
     let mut stream = client
         .telemetry_stream(TelemetryStreamRequest {})
         .await?

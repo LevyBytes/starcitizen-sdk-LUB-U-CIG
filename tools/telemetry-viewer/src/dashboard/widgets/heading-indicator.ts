@@ -41,6 +41,9 @@ export function createHeadingIndicator(width?: number): {
 
   // `text` is the catalog text for the heading readout.
   function update(heading: number, text: string): void {
+    // Keep the heading finite and on [0, 360): a huge value makes the tick loop endless.
+    heading = Number.isFinite(heading) ? ((heading % 360) + 360) % 360 : 0;
+
     // Size backing store for crisp HiDPI rendering
     const cw = Math.max(currentWidth, w);
     fitCanvasDPR(canvas, ctx, cw, h);
@@ -72,7 +75,8 @@ export function createHeadingIndicator(width?: number): {
 
     const firstTick = Math.floor(startDeg / 10) * 10;
 
-    for (let deg = firstTick; deg <= endDeg + 10; deg += 10) {
+    const maxTicks = Math.ceil(degreesVisible / 10) + 3;
+    for (let deg = firstTick, n = 0; deg <= endDeg + 10 && n < maxTicks; deg += 10, n++) {
       const offset = deg - heading;
       const xPos = centerX + offset * pxPerDeg;
 

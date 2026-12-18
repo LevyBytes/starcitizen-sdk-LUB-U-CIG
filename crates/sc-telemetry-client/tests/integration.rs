@@ -186,6 +186,26 @@ async fn list_triggerable_actions_returns_the_allowlist() {
 }
 
 #[tokio::test]
+async fn a_message_over_the_size_limit_fails_the_call() {
+    let huge_name = "a".repeat(sc_telemetry_client::MAX_MESSAGE_BYTES + 1);
+    let mock = MockServer::builder()
+        .actions([(huge_name.as_str(), "player")])
+        .start()
+        .await;
+
+    let channel = connect(&mock.addr().to_string(), None)
+        .await
+        .expect("connect to mock");
+    let err = list_triggerable_actions(&channel)
+        .await
+        .expect_err("a message over the limit must not decode");
+    assert!(
+        matches!(&err, ClientError::Rpc(status) if status.code() == tonic::Code::OutOfRange),
+        "{err:?}"
+    );
+}
+
+#[tokio::test]
 async fn every_trigger_status_maps_back_to_its_variant() {
     let statuses = [
         TriggerGameActionStatus::Unspecified,

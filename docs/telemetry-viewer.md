@@ -12,8 +12,9 @@ read the telemetry stream and how to trigger game actions.
 1. Turn on the telemetry service in the game. See
    [Turn on the telemetry service](telemetry-service.md#turn-on-the-telemetry-service).
 2. In the game, copy the telemetry passphrase from **Options > Comms**.
-3. Build the viewer and run `telemetry-viewer.exe`. See
-   [Build the viewer](#build-the-viewer).
+3. Run `telemetry-viewer.exe`. Download it from
+   [Releases](https://github.com/cig-oss/starcitizen-sdk/releases), or
+   build it. See [Build the viewer](#build-the-viewer).
 4. Enter the address of the service. The default address is
    `127.0.0.1:2942`.
 5. Paste the passphrase and connect. The field hides the passphrase. To
