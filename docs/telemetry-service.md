@@ -6,26 +6,34 @@ and receives a stream of telemetry frames from the game.
 
 ## Turn on the telemetry service
 
-The telemetry service is off by default. To turn it on, add this line
-to the `user.cfg` file in your game installation folder:
+The telemetry service is off by default. To turn it on in the game:
 
-```
-server.game.telemetry.enabled = 1
-```
+1. Open **Options > Comms, FOIP, VR & Headtracking**, and scroll to the
+   end of the list.
+2. Set a passphrase. If **Game Telemetry Passphrase** is empty, click
+   **Regenerate** next to **New Game Telemetry Passphrase**. Without a
+   passphrase, the service refuses every call.
+3. Set **Game Telemetry** to **Yes**.
+4. Optional: to let clients trigger game actions, set **Game Telemetry
+   Actions** to **Yes**. To add performance and connection statistics to
+   each frame, set **Game Telemetry Debug Info** to **Yes**.
+5. To copy the passphrase, click the **Game Telemetry Passphrase**
+   button. Paste it into your client.
 
-The game builds that include the telemetry service also show these
-settings in the game options, in the Comms category.
+Each option sets a console variable. You can also set the variables in
+the `user.cfg` file in your game installation folder, for example
+`server.game.telemetry.enabled = 1`.
 
-| Setting | Default | Description |
-|---|---|---|
-| `server.game.telemetry.enabled` | `0` | Starts the telemetry service. |
-| `server.game.telemetry.trigger.actions.enabled` | `0` | Lets clients trigger game actions with `TriggerGameAction`. |
-| `server.game.telemetry.debug.displayinfo` | `0` | Adds performance and connection statistics to each frame (`GameFrame.debug`). |
-| `grpc.client.server.port` | `2942` | TCP port of the service. Accepted range: 1024 to 65535. |
-| `grpc.client.server.external` | `0` | `0`: accept connections from this computer only (`127.0.0.1`). `1`: accept connections from all network interfaces (`0.0.0.0`). |
+| Option | Console variable | Default | Description |
+|---|---|---|---|
+| **Game Telemetry** | `server.game.telemetry.enabled` | `0` (No) | Starts the telemetry service. |
+| **Game Telemetry Actions** | `server.game.telemetry.trigger.actions.enabled` | `0` (No) | Lets clients trigger game actions with `TriggerGameAction`. |
+| **Game Telemetry Debug Info** | `server.game.telemetry.debug.displayinfo` | `0` (No) | Adds performance and connection statistics to each frame (`GameFrame.debug`). |
+| **Local Services Access** | `grpc.client.server.external` | `0` (Local Only) | **Local Only**: accept connections from this computer only (`127.0.0.1`). **External**: accept connections from all network interfaces (`0.0.0.0`). |
+| None | `grpc.client.server.port` | `2942` | TCP port of the service. Accepted range: 1024 to 65535. Set it in `user.cfg`. |
 
 > **Warning:** The service requires a passphrase, but it doesn't encrypt
-> the connection. If you set `grpc.client.server.external` to `1`, a
+> the connection. If you set **Local Services Access** to **External**, a
 > device on the network path can read the passphrase and your telemetry.
 > With the passphrase, any device that can reach your computer on the
 > service port can read your telemetry. If you also turn on trigger
@@ -55,8 +63,9 @@ Every call must send the passphrase in this gRPC metadata entry:
 authorization: Bearer <passphrase>
 ```
 
-`Bearer ` is case-sensitive. To get the passphrase, copy it in the game
-from **Options > Comms**.
+`Bearer ` is case-sensitive. To get the passphrase, click **Game
+Telemetry Passphrase** in the game, under **Options > Comms, FOIP, VR &
+Headtracking**.
 
 | Status code | Cause |
 |---|---|
@@ -64,7 +73,7 @@ from **Options > Comms**.
 | `RESOURCE_EXHAUSTED` | A client sent a burst of wrong passphrases. For up to one second after the burst, every call fails with this code, even a call with the right passphrase. |
 | `UNAVAILABLE` | The game doesn't have a passphrase yet. |
 
-When the player makes a new passphrase, the game closes the open
+When the player clicks **Regenerate**, the game closes the open
 streams with `UNAUTHENTICATED`. Your client must then get the new
 passphrase from the player. A retry with the old passphrase fails again.
 

@@ -53,7 +53,7 @@ use sc_telemetry_client::{stream, Passphrase};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // The passphrase that the player copied from Options > Comms.
+    // The passphrase that the player copied from the game options.
     let pasted = std::env::args().nth(1).unwrap_or_default();
 
     // The task connects, streams frames and reconnects after a failure.
@@ -107,7 +107,8 @@ The mock sends only the heart rate, so the other fields show `—`.
 
 To run it against the game, turn on the telemetry service (see
 [Telemetry service](telemetry-service.md#turn-on-the-telemetry-service)),
-load into the universe, and give the passphrase from **Options > Comms**:
+load into the universe, and give the passphrase from **Options > Comms,
+FOIP, VR & Headtracking**:
 
 ```
 cargo run -p sc-telemetry-client --example quickstart -- <passphrase>
@@ -128,7 +129,8 @@ The sections below explain how the parts work together.
 ### Passphrase
 
 The game rejects every call that doesn't send the passphrase. The player
-copies the passphrase from **Options > Comms** in the game. See
+copies the passphrase from **Options > Comms, FOIP, VR & Headtracking**
+in the game. See
 [Passphrase](telemetry-service.md#passphrase).
 
 To check the text that the player pastes, use `Passphrase::parse`:
